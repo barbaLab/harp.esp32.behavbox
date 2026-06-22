@@ -1,7 +1,5 @@
-#pragma once 
-#include "bb_statusLED.h"
+#pragma once
 #include <harp_c_app.h>
-
 
 /**
  * Status LED application registers.
@@ -47,6 +45,6 @@ namespace StatusLedAppRegs
     void update();
     void reset();
 
-    void write_led_mode(msg_t& msg);
-    void write_led_color_component(msg_t& msg);
+    void write_led_mode(msg_t &msg);
+    void write_led_color_component(msg_t &msg);
 }

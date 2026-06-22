@@ -1,5 +1,5 @@
 #include "app_statusLED.h"
-#include "bb_statusLED.h"
+#include "statusLED.h"
 
 namespace StatusLedAppRegs
 {
@@ -60,6 +60,7 @@ namespace StatusLedAppRegs
         values.R_LED_COLOR_GREEN = kDefaultGreen;
         values.R_LED_COLOR_BLUE = kDefaultBlue;
 
+        StatusLed::init();
         StatusLed::set_rgb(values.R_LED_COLOR_RED,
                            values.R_LED_COLOR_GREEN,
                            values.R_LED_COLOR_BLUE);
@@ -104,4 +105,3 @@ namespace StatusLedAppRegs
         HarpCore::send_harp_reply(WRITE, msg.header.address);
     }
 }
-
