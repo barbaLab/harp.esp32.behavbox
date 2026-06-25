@@ -9,6 +9,7 @@
 #include <harp_synchronizer.h>
 
 #include "app_statusLED.h"
+#include "app_door.h"
 // #include "app_loadcell.h"
 // #include "statusLED.h"
 // #include "bb_loadcell.h"
@@ -45,7 +46,7 @@ namespace
     //     StatusLedAppRegs::REGISTER_COUNT +
     //     LoadCellAppRegs::REGISTER_COUNT;
 
-    constexpr size_t kTotalRegCount = StatusLedAppRegs::REGISTER_COUNT;
+    constexpr size_t kTotalRegCount = StatusLedAppRegs::REGISTER_COUNT + DoorAppRegs::REGISTER_COUNT;
 
     RegSpecs g_app_specs[kTotalRegCount];
     RegFnPair g_app_fns[kTotalRegCount];
@@ -56,12 +57,14 @@ namespace
     void combined_update()
     {
         StatusLedAppRegs::update();
+        DoorAppRegs::update();
         // LoadCellAppRegs::update();
     }
 
     void combined_reset()
     {
         StatusLedAppRegs::reset();
+        DoorAppRegs::reset();
         // LoadCellAppRegs::reset();
     }
 
@@ -70,6 +73,9 @@ namespace
         std::memcpy(g_app_specs,
                     StatusLedAppRegs::specs,
                     StatusLedAppRegs::REGISTER_COUNT * sizeof(RegSpecs));
+        std::memcpy(g_app_specs + StatusLedAppRegs::REGISTER_COUNT,
+                    DoorAppRegs::specs,
+                    DoorAppRegs::REGISTER_COUNT * sizeof(RegSpecs));
         // std::memcpy(g_app_specs + StatusLedAppRegs::REGISTER_COUNT,
         //             LoadCellAppRegs::specs,
         //             LoadCellAppRegs::REGISTER_COUNT * sizeof(RegSpecs));
@@ -77,6 +83,9 @@ namespace
         std::memcpy(g_app_fns,
                     StatusLedAppRegs::functions,
                     StatusLedAppRegs::REGISTER_COUNT * sizeof(RegFnPair));
+        std::memcpy(g_app_fns + StatusLedAppRegs::REGISTER_COUNT,
+                    DoorAppRegs::functions,
+                    DoorAppRegs::REGISTER_COUNT * sizeof(RegFnPair));
         // std::memcpy(g_app_fns + StatusLedAppRegs::REGISTER_COUNT,
         //             LoadCellAppRegs::functions,
         //             LoadCellAppRegs::REGISTER_COUNT * sizeof(RegFnPair));
@@ -121,6 +130,7 @@ extern "C" void app_main(void)
     // ── App-layer init ─────────────────────────────────────────────────────
     // LoadCellAppRegs::init(g_loadcells);
     StatusLedAppRegs::reset();
+    DoorAppRegs::reset();
     // LoadCellAppRegs::reset();
 
     // ── Flat register map ──────────────────────────────────────────────────
