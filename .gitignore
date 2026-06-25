@@ -1,8 +1,8 @@
-/.vscode
+.vscode/
 
-/build
-/managed_components
+build/
+managed_components/
 dependencies.lock
 sdkconfig
 sdkconfig.*
-!sdkconfig.defaults
+!sdkconfig.defaults*
