@@ -5,4 +5,5 @@ idf_component_register(
     PRIV_REQUIRES
         harp_core_esp32
         app
+        localizer
 )
