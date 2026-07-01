@@ -14,33 +14,46 @@
  * The originally proposed addresses 18..21 are not used because this core
  * defines core registers at 0..17 and APP_REG_START_ADDRESS as 32.
  */
+
+#ifndef STATUSLED_REG_BASE_OFFSET
+    #define STATUSLED_REG_BASE_OFFSET 0
+#endif
+
 namespace StatusLedAppRegs
 {
-    constexpr uint8_t LED_MODE_REL = 0;
-    constexpr uint8_t LED_COLOR_RED_REL = 1;
-    constexpr uint8_t LED_COLOR_GREEN_REL = 2;
-    constexpr uint8_t LED_COLOR_BLUE_REL = 3;
+    using HarpCAppGlobal = ::HarpCApp;
 
-    constexpr uint8_t LED_MODE = APP_REG_START_ADDRESS + LED_MODE_REL;
-    constexpr uint8_t LED_COLOR_RED = APP_REG_START_ADDRESS + LED_COLOR_RED_REL;
-    constexpr uint8_t LED_COLOR_GREEN = APP_REG_START_ADDRESS + LED_COLOR_GREEN_REL;
-    constexpr uint8_t LED_COLOR_BLUE = APP_REG_START_ADDRESS + LED_COLOR_BLUE_REL;
+    // Relative register offsets
+    constexpr uint8_t LED_MODE_REL          = STATUSLED_REG_BASE_OFFSET + 0;
+    constexpr uint8_t LED_COLOR_RED_REL     = STATUSLED_REG_BASE_OFFSET + 1;
+    constexpr uint8_t LED_COLOR_GREEN_REL   = STATUSLED_REG_BASE_OFFSET + 2;
+    constexpr uint8_t LED_COLOR_BLUE_REL    = STATUSLED_REG_BASE_OFFSET + 3;
 
-    constexpr size_t REGISTER_COUNT = 4;
+    // Absolute Harp addresses
+    constexpr uint8_t LED_MODE              = APP_REG_START_ADDRESS + LED_MODE_REL;
+    constexpr uint8_t LED_COLOR_RED         = APP_REG_START_ADDRESS + LED_COLOR_RED_REL;
+    constexpr uint8_t LED_COLOR_GREEN       = APP_REG_START_ADDRESS + LED_COLOR_GREEN_REL;
+    constexpr uint8_t LED_COLOR_BLUE        = APP_REG_START_ADDRESS + LED_COLOR_BLUE_REL;
 
-#pragma pack(push, 1)
-    struct RegValues
-    {
-        volatile uint8_t R_LED_MODE;
-        volatile uint8_t R_LED_COLOR_RED;
-        volatile uint8_t R_LED_COLOR_GREEN;
-        volatile uint8_t R_LED_COLOR_BLUE;
-    };
-#pragma pack(pop)
+    constexpr size_t REGISTER_COUNT         = 4;
+
+    #define STATUSLED_REGISTER_LIST(X, NS)                                                                                   \
+    X(NS, values.R_LED_MODE,        reg_type_t::U8,     HarpCAppGlobal::read_reg_generic,   write_led_mode           )   \
+    X(NS, values.R_LED_COLOR_RED,   reg_type_t::U8,     HarpCAppGlobal::read_reg_generic,   write_led_color_component)   \
+    X(NS, values.R_LED_COLOR_GREEN, reg_type_t::U8,     HarpCAppGlobal::read_reg_generic,   write_led_color_component)   \
+    X(NS, values.R_LED_COLOR_BLUE,  reg_type_t::U8,     HarpCAppGlobal::read_reg_generic,   write_led_color_component)
+
+    #pragma pack(push, 1)
+        struct RegValues
+        {
+            volatile uint8_t R_LED_MODE;
+            volatile uint8_t R_LED_COLOR_RED;
+            volatile uint8_t R_LED_COLOR_GREEN;
+            volatile uint8_t R_LED_COLOR_BLUE;
+        };
+    #pragma pack(pop)
 
     extern RegValues values;
-    extern RegSpecs specs[REGISTER_COUNT];
-    extern RegFnPair functions[REGISTER_COUNT];
 
     void update();
     void reset();

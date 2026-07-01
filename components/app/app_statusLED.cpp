@@ -7,10 +7,10 @@ namespace StatusLedAppRegs
 
     namespace
     {
-        constexpr uint8_t kDefaultLedMode = static_cast<uint8_t>(StatusLed::Mode::Off);
-        constexpr uint8_t kDefaultRed = 0x11;
-        constexpr uint8_t kDefaultGreen = 0x55;
-        constexpr uint8_t kDefaultBlue = 0x77;
+        constexpr uint8_t kDefaultLedMode   = static_cast<uint8_t>(StatusLed::Mode::Off);
+        constexpr uint8_t kDefaultRed       = 0x11;
+        constexpr uint8_t kDefaultGreen     = 0x55;
+        constexpr uint8_t kDefaultBlue      = 0x77;
 
         bool is_valid_u8_write(msg_t& msg)
         {
@@ -31,26 +31,10 @@ namespace StatusLedAppRegs
     }
 
     RegValues values{
-        .R_LED_MODE = kDefaultLedMode,
-        .R_LED_COLOR_RED = kDefaultRed,
-        .R_LED_COLOR_GREEN = kDefaultGreen,
-        .R_LED_COLOR_BLUE = kDefaultBlue,
-    };
-
-    RegSpecs specs[REGISTER_COUNT] =
-    {
-        {(uint8_t*)&values.R_LED_MODE, sizeof(values.R_LED_MODE), U8},
-        {(uint8_t*)&values.R_LED_COLOR_RED, sizeof(values.R_LED_COLOR_RED), U8},
-        {(uint8_t*)&values.R_LED_COLOR_GREEN, sizeof(values.R_LED_COLOR_GREEN), U8},
-        {(uint8_t*)&values.R_LED_COLOR_BLUE, sizeof(values.R_LED_COLOR_BLUE), U8},
-    };
-
-    RegFnPair functions[REGISTER_COUNT] =
-    {
-        {&HarpCore::read_reg_generic, &write_led_mode},
-        {&HarpCore::read_reg_generic, &write_led_color_component},
-        {&HarpCore::read_reg_generic, &write_led_color_component},
-        {&HarpCore::read_reg_generic, &write_led_color_component},
+        .R_LED_MODE         = kDefaultLedMode,
+        .R_LED_COLOR_RED    = kDefaultRed,
+        .R_LED_COLOR_GREEN  = kDefaultGreen,
+        .R_LED_COLOR_BLUE   = kDefaultBlue,
     };
 
     void reset()

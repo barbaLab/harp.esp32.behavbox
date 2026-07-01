@@ -15,11 +15,11 @@ namespace DoorAppRegs
     {
         constexpr char kTag[] = "app:door";
 
-        constexpr float kDefaultPosition = 0.0f;    // percentage open (0-100)
-        constexpr float kDefaultSpeed = 50.0f;      // millimeters per second
-        constexpr float kMinPosition = 0.0f;        // minimum door position in millimeters
-        constexpr float kMaxPosition = 90.0f;       // maximum door position in millimeters
-        constexpr float kDoorGearDiameter = 30.8f;  // diameter of the gear attached to the servo, in millimeters
+        constexpr float kDefaultPosition    = 0.0f;     // percentage open (0-100)
+        constexpr float kDefaultSpeed       = 50.0f;    // millimeters per second
+        constexpr float kMinPosition        = 0.0f;     // minimum door position in millimeters
+        constexpr float kMaxPosition        = 90.0f;    // maximum door position in millimeters
+        constexpr float kDoorGearDiameter   = 30.8f;    // diameter of the gear attached to the servo, in millimeters
 
         float get_position_to_angle_factor(float doorGearDiameter)
         {
@@ -47,18 +47,6 @@ namespace DoorAppRegs
     {
         .R_DOOR_POSITION    = kDefaultPosition,
         .R_DOOR_SPEED       = kDefaultSpeed,
-    };
-
-    RegSpecs specs[REGISTER_COUNT] =
-    {
-        {(uint8_t *)&values.R_DOOR_POSITION, sizeof(values.R_DOOR_POSITION), Float},
-        {(uint8_t *)&values.R_DOOR_SPEED, sizeof(values.R_DOOR_SPEED), Float},
-    };
-
-    RegFnPair functions[REGISTER_COUNT] =
-    {
-        {&HarpCore::read_reg_generic, &write_door_position},
-        {&HarpCore::read_reg_generic, &write_door_speed},
     };
 
     void update()
