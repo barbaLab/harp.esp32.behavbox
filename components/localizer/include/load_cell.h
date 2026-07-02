@@ -45,14 +45,12 @@ namespace localizer
                                 float scale);
 
             static float filter(float x,
-                                float alpha,
-                                float& state,
-                                bool& has_state);
+                                float *buffer,
+                                size_t &buffer_count);
 
-            static void resetFilter(float& state,
-                                    bool& has_state);
+            static void resetFilter(size_t& buffer_count);
 
-            static bool isValidAlpha(float alpha);
+            constexpr static size_t kFilterLength = 5;
         };
     }
 
@@ -77,8 +75,6 @@ namespace localizer
         bool getSample(LoadCellSample& out,
                        TickType_t timeout);
 
-        bool getLatestSample(LoadCellSample& out) const;
-
         // Calibration
         esp_err_t tare(uint16_t samples,
                        TickType_t timeout);
@@ -94,24 +90,17 @@ namespace localizer
         esp_err_t enableFilter(bool enable);
         bool isFilterEnabled() const;
 
-        esp_err_t setIirAlpha(float alpha);
-        float iirAlpha() const;
-
         void resetFilter();
 
     private:
         IGenericADC& adc_;
 
-        float scale_;
-        float offset_;
+        float   scale_;
+        float   offset_;
 
-        float filter_state_ = 0.0f;
-        bool  filter_has_state_ = false;
-        float iir_alpha_ = 0.1f;
-
-        bool filter_enabled_ = false;
-
-        LoadCellSample latest_sample_{};
+        bool    filter_enabled_                                                             = false;
+        float   filter_buffer_[detail::LoadCellBase::kFilterLength] = {};
+        size_t  filter_buffer_count_                                = 0;
     };
 
     // ============================================================
@@ -121,7 +110,7 @@ namespace localizer
     class LoadCellGroup
     {
     public:
-        LoadCellGroup(HX711Group& adc,
+        LoadCellGroup(IGenericADCGroup& adc,
                       size_t channel_count);
 
         esp_err_t init();
@@ -155,22 +144,18 @@ namespace localizer
         esp_err_t enableFilter(bool enable);
         bool isFilterEnabled() const;
 
-        esp_err_t setIirAlpha(float alpha);
-        float iirAlpha() const;
-
+        void resetFilter(size_t channel);
         void resetFilter();
 
     private:
-        HX711Group& adc_;
-        size_t      channel_count_;
+        IGenericADCGroup&   adc_;
+        size_t              channel_count_;
 
-        float scale_[kMaxAdcGroupChannels];
-        float offset_[kMaxAdcGroupChannels];
-
-        float filter_state_[kMaxAdcGroupChannels];
-        bool  filter_has_state_[kMaxAdcGroupChannels];
-
-        float iir_alpha_ = 0.1f;
-        bool  filter_enabled_ = false;
+        float   scale_[kMaxAdcGroupChannels];
+        float   offset_[kMaxAdcGroupChannels];
+        
+        bool    filter_enabled_                                                             = false;
+        float   filter_buffer_[kMaxAdcGroupChannels][detail::LoadCellBase::kFilterLength]   = {};
+        size_t  filter_buffer_count_[kMaxAdcGroupChannels]                                  = {};
     };
 }

@@ -1,6 +1,7 @@
 #include "load_cell.h"
 
 #include <math.h>
+#include <algorithm>
 
 namespace localizer
 {
@@ -18,31 +19,30 @@ namespace localizer
         }
 
         float LoadCellBase::filter(float x,
-                                   float alpha,
-                                   float& state,
-                                   bool& has_state)
+                                   float* buffer,
+                                   size_t& buffer_count)
         {
-            if (!has_state)
+            size_t buffer_length = detail::LoadCellBase::kFilterLength;
+            size_t index = buffer_count % buffer_length;
+            buffer[index] = x;
+            buffer_count++;
+
+            size_t count = (buffer_count < buffer_length) ? buffer_count : buffer_length;
+
+            float sorted[buffer_length];
+            for (size_t i = 0; i < count; ++i)
             {
-                state = x;
-                has_state = true;
-                return x;
+                sorted[i] = buffer[i];
             }
 
-            state = alpha * x + (1.0f - alpha) * state;
-            return state;
+            std::sort(sorted, sorted + count);
+
+            return sorted[count / 2];
         }
 
-        void LoadCellBase::resetFilter(float& state,
-                                       bool& has_state)
+        void LoadCellBase::resetFilter(size_t& buffer_count)
         {
-            state = 0.0f;
-            has_state = false;
-        }
-
-        bool LoadCellBase::isValidAlpha(float alpha)
-        {
-            return (alpha > 0.0f && alpha <= 1.0f && isfinite(alpha));
+            buffer_count = 0;
         }
     }
 
@@ -64,7 +64,7 @@ namespace localizer
     }
 
     esp_err_t LoadCell::init()  { return adc_.init(); }
-    esp_err_t LoadCell::start() { filter_has_state_ = false; return adc_.start(); }
+    esp_err_t LoadCell::start() { resetFilter(); return adc_.start(); }
     esp_err_t LoadCell::stop()  { return adc_.stop(); }
 
     bool LoadCell::isRunning() const
@@ -91,9 +91,8 @@ namespace localizer
         {
             value = detail::LoadCellBase::filter(
                 value,
-                iir_alpha_,
-                filter_state_,
-                filter_has_state_);
+                filter_buffer_,
+                filter_buffer_count_);
 
             filtered = true;
         }
@@ -107,13 +106,7 @@ namespace localizer
             filtered
         };
 
-        latest_sample_ = out;
         return true;
-    }
-
-    bool LoadCell::getLatestSample(LoadCellSample&) const
-    {
-        return false;
     }
 
     // ---------- tare (single) ----------
@@ -137,7 +130,7 @@ namespace localizer
         }
 
         offset_ = acc / count;
-        filter_has_state_ = false;
+        resetFilter();
 
         return ESP_OK;
     }
@@ -170,7 +163,7 @@ namespace localizer
             return ESP_ERR_INVALID_STATE;
 
         scale_ = known_weight / denom;
-        filter_has_state_ = false;
+        resetFilter();
 
         return ESP_OK;
     }
@@ -187,7 +180,7 @@ namespace localizer
     void LoadCell::setOffset(float o)
     {
         offset_ = o;
-        filter_has_state_ = false;
+        resetFilter();
     }
 
     // ---------- filter (single) ----------
@@ -197,9 +190,7 @@ namespace localizer
 
         if (!enable)
         {
-            detail::LoadCellBase::resetFilter(
-                filter_state_,
-                filter_has_state_);
+            resetFilter();
         }
 
         return ESP_OK;
@@ -210,37 +201,16 @@ namespace localizer
         return filter_enabled_;
     }
 
-    esp_err_t LoadCell::setIirAlpha(float alpha)
-    {
-        if (!detail::LoadCellBase::isValidAlpha(alpha))
-            return ESP_ERR_INVALID_ARG;
-
-        iir_alpha_ = alpha;
-
-        detail::LoadCellBase::resetFilter(
-            filter_state_,
-            filter_has_state_);
-
-        return ESP_OK;
-    }
-
-    float LoadCell::iirAlpha() const
-    {
-        return iir_alpha_;
-    }
-
     void LoadCell::resetFilter()
     {
-        detail::LoadCellBase::resetFilter(
-            filter_state_,
-            filter_has_state_);
+        detail::LoadCellBase::resetFilter(filter_buffer_count_);
     }
 
     // ============================================================
     // LoadCellGroup
     // ============================================================
 
-    LoadCellGroup::LoadCellGroup(HX711Group& adc,
+    LoadCellGroup::LoadCellGroup(IGenericADCGroup& adc,
                                  size_t channel_count)
         : adc_(adc)
         , channel_count_(channel_count)
@@ -249,7 +219,7 @@ namespace localizer
         {
             scale_[i]  = 1.0f;
             offset_[i] = 0.0f;
-            filter_has_state_[i] = false;
+            resetFilter(i);
         }
     }
 
@@ -287,9 +257,8 @@ namespace localizer
             {
                 v = detail::LoadCellBase::filter(
                     v,
-                    iir_alpha_,
-                    filter_state_[i],
-                    filter_has_state_[i]);
+                    filter_buffer_[i],
+                    filter_buffer_count_[i]);
 
                 out.filtered = true;
             }
@@ -304,8 +273,8 @@ namespace localizer
     // ---------- tare (group) ----------
 
     esp_err_t LoadCellGroup::tare(size_t channel,
-                                         uint16_t samples,
-                                         TickType_t timeout)
+                                  uint16_t samples,
+                                  TickType_t timeout)
     {
         if (channel >= channel_count_ || samples == 0)
             return ESP_ERR_INVALID_ARG;
@@ -327,7 +296,7 @@ namespace localizer
         }
 
         offset_[channel] = acc / count;
-        filter_has_state_[channel] = false;
+        resetFilter(channel);
 
         return ESP_OK;
     }
@@ -374,7 +343,7 @@ namespace localizer
             return ESP_ERR_INVALID_STATE;
 
         scale_[channel] = known_weight / denom;
-        filter_has_state_[channel] = false;
+        resetFilter(channel);
 
         return ESP_OK;
     }
@@ -406,7 +375,7 @@ namespace localizer
         if (channel >= channel_count_) return ESP_ERR_INVALID_ARG;
 
         offset_[channel] = offset;
-        filter_has_state_[channel] = false;
+        resetFilter(channel);
 
         return ESP_OK;
     }
@@ -419,12 +388,7 @@ namespace localizer
 
         if (!enable)
         {
-            for (size_t i = 0; i < channel_count_; ++i)
-            {
-                detail::LoadCellBase::resetFilter(
-                    filter_state_[i],
-                    filter_has_state_[i]);
-            }
+            resetFilter();
         }
 
         return ESP_OK;
@@ -435,35 +399,19 @@ namespace localizer
         return filter_enabled_;
     }
 
-    esp_err_t LoadCellGroup::setIirAlpha(float alpha)
+    void LoadCellGroup::resetFilter(size_t channel)
     {
-        if (!detail::LoadCellBase::isValidAlpha(alpha))
-            return ESP_ERR_INVALID_ARG;
+        if (channel >= channel_count_) return;
 
-        iir_alpha_ = alpha;
-
-        for (size_t i = 0; i < channel_count_; ++i)
-        {
-            detail::LoadCellBase::resetFilter(
-                filter_state_[i],
-                filter_has_state_[i]);
-        }
-
-        return ESP_OK;
-    }
-
-    float LoadCellGroup::iirAlpha() const
-    {
-        return iir_alpha_;
+        detail::LoadCellBase::resetFilter(
+            filter_buffer_count_[channel]);
     }
 
     void LoadCellGroup::resetFilter()
     {
         for (size_t i = 0; i < channel_count_; ++i)
         {
-            detail::LoadCellBase::resetFilter(
-                filter_state_[i],
-                filter_has_state_[i]);
+            resetFilter(i);
         }
     }
 }

@@ -182,7 +182,7 @@ namespace localizer
      * device exposes an independent DOUT pin. All channels are sampled in
      * parallel using the same 24-bit clock transaction.
      */
-    class HX711Group : private detail::HX711Base
+    class HX711Group : public IGenericADCGroup, private detail::HX711Base
     {
     public:
         HX711Group(gpio_num_t sck_gpio,
