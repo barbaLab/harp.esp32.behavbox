@@ -22,9 +22,9 @@ namespace localizer
 
     enum class NoWeightPolicy
     {
+        Ignore,
         HoldLast,
         Invalidate,
-        Ignore,
     };
 
     class Localizer
@@ -44,6 +44,16 @@ namespace localizer
         bool compute(const LoadCellGroupSample& sample,
                      CoP& out);
 
+        float filter(float x,
+                     float alpha,
+                     float& state,
+                     bool& has_state);
+
+        esp_err_t setFilterAlpha(float alpha);
+        float filterAlpha() const;
+
+        void resetFilter();
+
         // Pull + compute
         bool getCoP(CoP& out,
                     TickType_t timeout);
@@ -57,6 +67,14 @@ namespace localizer
                             uint16_t samples,
                             TickType_t timeout);
 
+        esp_err_t setNoWeightPolicy(NoWeightPolicy policy);
+        NoWeightPolicy noWeightPolicy() const;
+
+        esp_err_t setMinTotalWeight(float weight);
+        float minTotalWeight() const;
+
+        bool isRunning() const;
+
     private:
         LoadCellGroup& group_;
         size_t channel_count_;
@@ -67,5 +85,10 @@ namespace localizer
         NoWeightPolicy policy_;
 
         CoP last_cop_{};
+
+        bool filter_enabled_ = false;
+        float filter_alpha_ = 1.0f;
+        struct { float x = 0.0f; float y = 0.0f; } filter_state_{};
+        struct { bool x = false; bool y = false; } filter_has_state_{};
     };
 }

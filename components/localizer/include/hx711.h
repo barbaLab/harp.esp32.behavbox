@@ -14,6 +14,8 @@
 
 namespace localizer
 {
+    // The uint8_t values for the HX711 gain select are the number of
+    // extra clock pulses to send after reading the 24-bit sample.
     enum class HX711Gain : uint8_t
     {
         ChannelA_128 = 1,

@@ -12,7 +12,9 @@ namespace localizer
         , positions_(positions)
         , min_total_weight_(min_total_weight)
         , policy_(policy)
-    {}
+    {
+        resetFilter();
+    }
 
     esp_err_t Localizer::init()
     {
@@ -26,6 +28,7 @@ namespace localizer
 
     esp_err_t Localizer::stop()
     {
+        resetFilter();
         return group_.stop();
     }
 
@@ -81,9 +84,8 @@ namespace localizer
             { return false; }
         }
 
-        // --------------------------------------------------------
-        // VALID CoP
-        // --------------------------------------------------------
+        out.position.x = filter(sum_xw / sum_w, filter_alpha_, filter_state_.x, filter_has_state_.x);
+        out.position.y = filter(sum_yw / sum_w, filter_alpha_, filter_state_.y, filter_has_state_.y);
         out.position.x = sum_xw / sum_w;
         out.position.y = sum_yw / sum_w;
         out.valid = true;
@@ -91,6 +93,43 @@ namespace localizer
         last_cop_ = out;
 
         return true;
+    }
+
+    float Localizer::filter(float x,
+                            float alpha,
+                            float& state,
+                            bool& has_state)
+    {
+        if (!has_state)
+        {
+            state = x;
+            has_state = true;
+            return state;
+        }
+
+        state = alpha * x + (1.0f - alpha) * state;
+        return state;
+    }
+
+    esp_err_t Localizer::setFilterAlpha(float alpha)
+    {
+        if (alpha < 0.0f || alpha > 1.0f)
+            return ESP_ERR_INVALID_ARG;
+
+        filter_alpha_ = alpha;
+        resetFilter();
+        return ESP_OK;
+    }
+
+    float Localizer::filterAlpha() const
+    {
+        return filter_alpha_;
+    }
+
+    void Localizer::resetFilter()
+    {
+        filter_state_ = {0.0f, 0.0f};
+        filter_has_state_ = {false, false};
     }
 
     // ------------------------------------------------------------
@@ -130,5 +169,35 @@ namespace localizer
         last_cop_.valid = false;
 
         return group_.calibrate(per_channel, samples, timeout);
+    }
+
+    esp_err_t Localizer::setNoWeightPolicy(NoWeightPolicy policy)
+    {
+        policy_ = policy;
+        return ESP_OK;
+    }
+
+    NoWeightPolicy Localizer::noWeightPolicy() const
+    {
+        return policy_;
+    }
+
+    esp_err_t Localizer::setMinTotalWeight(float weight)
+    {
+        if (weight < 0.0f)
+            return ESP_ERR_INVALID_ARG;
+
+        min_total_weight_ = weight;
+        return ESP_OK;
+    }
+
+    float Localizer::minTotalWeight() const
+    {
+        return min_total_weight_;
+    }
+
+    bool Localizer::isRunning() const
+    {
+        return group_.isRunning();
     }
 }
