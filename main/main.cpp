@@ -9,6 +9,7 @@
 
 #include "app_statusLED.h"
 #include "app_door.h"
+#include "app_localizer.h"
 
 namespace
 {
@@ -35,7 +36,8 @@ namespace
     constexpr BaseType_t    kAppTaskCore       = 1;
 
     constexpr size_t        kTotalRegCount     = StatusLedAppRegs::REGISTER_COUNT +
-                                                 DoorAppRegs::REGISTER_COUNT;
+                                                 DoorAppRegs::REGISTER_COUNT +
+                                                 LocalizerAppRegs::REGISTER_COUNT;
 
     #define SPEC_ENTRY(NS, FIELD, TYPE, READ_FN, WRITE_FN) \
         { reinterpret_cast<volatile uint8_t *>(&(NS::FIELD)), \
@@ -45,6 +47,7 @@ namespace
         static RegSpecs g_app_specs[kTotalRegCount] = {
             STATUSLED_REGISTER_LIST(SPEC_ENTRY,  StatusLedAppRegs)
             DOOR_REGISTER_LIST(SPEC_ENTRY,  DoorAppRegs)
+            LOCALIZER_REGISTER_LIST(SPEC_ENTRY,  LocalizerAppRegs)
         };
     #undef SPEC_ENTRY
 
@@ -54,6 +57,7 @@ namespace
         static RegFnPair g_app_fns[kTotalRegCount] = {
             STATUSLED_REGISTER_LIST(FN_ENTRY,  StatusLedAppRegs)
             DOOR_REGISTER_LIST(FN_ENTRY,  DoorAppRegs)
+            LOCALIZER_REGISTER_LIST(FN_ENTRY,  LocalizerAppRegs)
         };
     #undef FN_ENTRY
 
@@ -61,12 +65,14 @@ namespace
     {
         StatusLedAppRegs::update();
         // DoorAppRegs::update();
+        // LocalizerAppRegs::update();
     }
 
     void app_reset()
     {
         StatusLedAppRegs::reset();
         DoorAppRegs::reset();
+        LocalizerAppRegs::reset();
     }
 
     void harp_task(void *)
