@@ -1,7 +1,9 @@
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 
+#include "app_register_map.h"
 #include "app_localizer.h"
+
 #include "esp_log.h"
 #include "esp_err.h"
 #include <atomic>
@@ -14,6 +16,13 @@
 namespace LocalizerAppRegs
 {
     using enum reg_type_t;
+
+    // Absolute Harp addresses
+    constexpr uint8_t LOCALIZER_CONFIG          = AppRegisterMap::LocalizerBaseAddress + LOCALIZER_CONFIG_REL;
+    constexpr uint8_t LOCALIZER_POSITION        = AppRegisterMap::LocalizerBaseAddress + LOCALIZER_POSITION_REL;
+    constexpr uint8_t LOCALIZER_WEIGHT          = AppRegisterMap::LocalizerBaseAddress + LOCALIZER_WEIGHT_REL;
+    constexpr uint8_t LOCALIZER_MIN_WEIGHT      = AppRegisterMap::LocalizerBaseAddress + LOCALIZER_MIN_WEIGHT_REL;
+    constexpr uint8_t LOCALIZER_FILTER_ALPHA    = AppRegisterMap::LocalizerBaseAddress + LOCALIZER_FILTER_ALPHA_REL;
 
     namespace
     {
@@ -57,6 +66,7 @@ namespace LocalizerAppRegs
                 {
                     values.R_LOCALIZER_POSITION[0] = kCoP.position.x;
                     values.R_LOCALIZER_POSITION[1] = kCoP.position.y;
+                    values.R_LOCALIZER_WEIGHT      = kCoP.total_weight;
 
                     if ((values.R_LOCALIZER_CONFIG & LOCALIZER_CONFIG_STREAM_POSITION_MASK) && (!isCalibrating))
                     {

@@ -1,5 +1,6 @@
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
+#include <cstdint>
 
 #include "app_door.h"
 #include "esp_log.h"
@@ -7,8 +8,13 @@
 #include "servo.h"
 #include "controller.h"
 
+#include "app_register_map.h"
+
 namespace DoorAppRegs
 {
+    constexpr uint8_t DOOR_POSITION = AppRegisterMap::DoorBaseAddress + DOOR_POSITION_REL;
+    constexpr uint8_t DOOR_SPEED    = AppRegisterMap::DoorBaseAddress + DOOR_SPEED_REL;
+
     using enum reg_type_t;
 
     namespace

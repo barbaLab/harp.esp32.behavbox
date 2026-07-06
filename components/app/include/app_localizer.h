@@ -2,10 +2,6 @@
 
 # include <harp_c_app.h>
 
-#ifndef LOCALIZER_REG_BASE_OFFSET
-    #define LOCALIZER_REG_BASE_OFFSET 6
-#endif
-
 static constexpr uint8_t LOCALIZER_CONFIG_ENABLE_MASK                       = 0x01;
 static constexpr uint8_t LOCALIZER_CONFIG_STREAM_POSITION_MASK              = 1u << 1;
 static constexpr uint8_t LOCALIZER_CONFIG_STREAM_WEIGHT_MASK                = 1u << 2;
@@ -21,20 +17,11 @@ namespace LocalizerAppRegs
     using HarpCAppGlobal = ::HarpCApp;
 
     // Relative register offsets
-    constexpr uint8_t LOCALIZER_CONFIG_REL          = LOCALIZER_REG_BASE_OFFSET + 0;
-    constexpr uint8_t LOCALIZER_POSITION_REL        = LOCALIZER_REG_BASE_OFFSET + 1;
-    constexpr uint8_t LOCALIZER_WEIGHT_REL          = LOCALIZER_REG_BASE_OFFSET + 2;
-    constexpr uint8_t LOCALIZER_MIN_WEIGHT_REL      = LOCALIZER_REG_BASE_OFFSET + 3;
-    constexpr uint8_t LOCALIZER_FILTER_ALPHA_REL    = LOCALIZER_REG_BASE_OFFSET + 4;
-
-    // Absolute Harp addresses
-    constexpr uint8_t LOCALIZER_CONFIG          = APP_REG_START_ADDRESS + LOCALIZER_CONFIG_REL;
-    constexpr uint8_t LOCALIZER_POSITION        = APP_REG_START_ADDRESS + LOCALIZER_POSITION_REL;
-    constexpr uint8_t LOCALIZER_WEIGHT          = APP_REG_START_ADDRESS + LOCALIZER_WEIGHT_REL;
-    constexpr uint8_t LOCALIZER_MIN_WEIGHT      = APP_REG_START_ADDRESS + LOCALIZER_MIN_WEIGHT_REL;
-    constexpr uint8_t LOCALIZER_FILTER_ALPHA    = APP_REG_START_ADDRESS + LOCALIZER_FILTER_ALPHA_REL;
-
-    constexpr size_t REGISTER_COUNT             = 5;
+    constexpr uint8_t LOCALIZER_CONFIG_REL          = 0;
+    constexpr uint8_t LOCALIZER_POSITION_REL        = 1;
+    constexpr uint8_t LOCALIZER_WEIGHT_REL          = 2;
+    constexpr uint8_t LOCALIZER_MIN_WEIGHT_REL      = 3;
+    constexpr uint8_t LOCALIZER_FILTER_ALPHA_REL    = 4;
 
     #define LOCALIZER_REGISTER_LIST(X, NS)                                                                                                                  \
     X(NS, values.R_LOCALIZER_CONFIG,        reg_type_t::U8,         HarpCAppGlobal::read_reg_generic,       write_localizer_config)                         \
@@ -42,6 +29,11 @@ namespace LocalizerAppRegs
     X(NS, values.R_LOCALIZER_WEIGHT,        reg_type_t::Float,      HarpCAppGlobal::read_reg_generic,       HarpCAppGlobal::write_to_read_only_reg_error)   \
     X(NS, values.R_LOCALIZER_MIN_WEIGHT,    reg_type_t::Float,      HarpCAppGlobal::read_reg_generic,       write_min_weight)                               \
     X(NS, values.R_LOCALIZER_FILTER_ALPHA,  reg_type_t::Float,      HarpCAppGlobal::read_reg_generic,       write_filter_alpha)
+
+    #define COUNT_ONE(ns, name, type, rd, wr) +1
+    constexpr std::size_t REGISTERCOUNT = 0 LOCALIZER_REGISTER_LIST(COUNT_ONE, LocalizerAppRegs);
+    #undef COUNT_ONE
+
 
     #pragma pack(push, 1)
         struct RegValues

@@ -1,9 +1,17 @@
 #include "app_statusLED.h"
 #include "statusLED.h"
+#include "app_register_map.h"
+#include <cstdint>
+
 
 namespace StatusLedAppRegs
 {
     using enum reg_type_t;
+
+    constexpr uint8_t LED_MODE =        AppRegisterMap::StatusLedBaseAddress + LED_MODE_REL;
+    constexpr uint8_t LED_COLOR_RED =   AppRegisterMap::StatusLedBaseAddress + LED_COLOR_RED_REL;
+    constexpr uint8_t LED_COLOR_GREEN = AppRegisterMap::StatusLedBaseAddress + LED_COLOR_GREEN_REL;
+    constexpr uint8_t LED_COLOR_BLUE =  AppRegisterMap::StatusLedBaseAddress + LED_COLOR_BLUE_REL;
 
     namespace
     {
@@ -31,10 +39,10 @@ namespace StatusLedAppRegs
     }
 
     RegValues values{
-        .R_LED_MODE         = kDefaultLedMode,
-        .R_LED_COLOR_RED    = kDefaultRed,
-        .R_LED_COLOR_GREEN  = kDefaultGreen,
-        .R_LED_COLOR_BLUE   = kDefaultBlue,
+        .R_LED_MODE        = kDefaultLedMode,
+        .R_LED_COLOR_RED   = kDefaultRed,
+        .R_LED_COLOR_GREEN = kDefaultGreen,
+        .R_LED_COLOR_BLUE  = kDefaultBlue,
     };
 
     void reset()

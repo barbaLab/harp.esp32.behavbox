@@ -1,28 +1,23 @@
 #pragma once
 
+#include <cstdint>
 #include <harp_c_app.h>
-
-#ifndef DOOR_REG_BASE_OFFSET
-    #define DOOR_REG_BASE_OFFSET 4
-#endif
 
 namespace DoorAppRegs
 {
     using HarpCAppGlobal = ::HarpCApp;
 
     // Relative register offsets
-    constexpr uint8_t DOOR_POSITION_REL     = DOOR_REG_BASE_OFFSET + 0;
-    constexpr uint8_t DOOR_SPEED_REL        = DOOR_REG_BASE_OFFSET + 1;
-
-    // Absolute Harp addresses
-    constexpr uint8_t DOOR_POSITION         = APP_REG_START_ADDRESS + DOOR_POSITION_REL;
-    constexpr uint8_t DOOR_SPEED            = APP_REG_START_ADDRESS + DOOR_SPEED_REL;
-
-    constexpr size_t REGISTER_COUNT         = 2;
+    constexpr uint8_t DOOR_POSITION_REL     = 0;
+    constexpr uint8_t DOOR_SPEED_REL        = 1;
 
     #define DOOR_REGISTER_LIST(X, NS)                                                                                    \
-    X(NS, values.R_DOOR_POSITION,   reg_type_t::Float,    HarpCAppGlobal::read_reg_generic,   write_door_position)   \
+    X(NS, values.R_DOOR_POSITION,   reg_type_t::Float,    HarpCAppGlobal::read_reg_generic,   write_door_position)       \
     X(NS, values.R_DOOR_SPEED,      reg_type_t::Float,    HarpCAppGlobal::read_reg_generic,   write_door_speed)
+
+    #define COUNT_ONE(ns, name, type, rd, wr) +1
+    constexpr std::size_t REGISTERCOUNT = 0 DOOR_REGISTER_LIST(COUNT_ONE, DoorAppRegs);
+    #undef COUNT_ONE
 
     #pragma pack(push, 1)
         struct RegValues

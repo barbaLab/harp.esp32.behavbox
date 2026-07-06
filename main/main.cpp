@@ -10,6 +10,8 @@
 #include "app_statusLED.h"
 #include "app_door.h"
 #include "app_localizer.h"
+#include "app_register_map.h"
+
 
 namespace
 {
@@ -31,35 +33,27 @@ namespace
     constexpr UBaseType_t   kHarpTaskPriority   = 8;
     constexpr BaseType_t    kHarpTaskCore       = 0;
 
-    constexpr uint32_t      kAppTaskStackWords = 4096;
-    constexpr UBaseType_t   kAppTaskPriority   = 5;
-    constexpr BaseType_t    kAppTaskCore       = 1;
+    constexpr uint32_t      kAppTaskStackWords  = 4096;
+    constexpr UBaseType_t   kAppTaskPriority    = 5;
+    constexpr BaseType_t    kAppTaskCore        = 1;
 
-    constexpr size_t        kTotalRegCount     = StatusLedAppRegs::REGISTER_COUNT +
-                                                 DoorAppRegs::REGISTER_COUNT +
-                                                 LocalizerAppRegs::REGISTER_COUNT;
+    // ── Combined register map ──────────────────────────────────────────────────
+    #define SPECENTRY(NS, FIELD, TYPE, READ_FN, WRITE_FN) \
+        {reinterpret_cast<volatile uint8_t *>(&NS::FIELD), \
+         static_cast<uint8_t>(sizeof(NS::FIELD)), TYPE},
 
-    #define SPEC_ENTRY(NS, FIELD, TYPE, READ_FN, WRITE_FN) \
-        { reinterpret_cast<volatile uint8_t *>(&(NS::FIELD)), \
-        static_cast<uint8_t>(sizeof(NS::FIELD)), \
-        TYPE },
+    static RegSpecs g_app_specs[AppRegisterMap::TotalRegisterCount] = {
+        APP_REGISTER_LIST(SPECENTRY)};
 
-        static RegSpecs g_app_specs[kTotalRegCount] = {
-            STATUSLED_REGISTER_LIST(SPEC_ENTRY,  StatusLedAppRegs)
-            DOOR_REGISTER_LIST(SPEC_ENTRY,  DoorAppRegs)
-            LOCALIZER_REGISTER_LIST(SPEC_ENTRY,  LocalizerAppRegs)
-        };
-    #undef SPEC_ENTRY
+    #undef SPECENTRY
 
-    #define FN_ENTRY(NS, FIELD, TYPE, READ_FN, WRITE_FN) \
-        { NS::READ_FN, NS::WRITE_FN },
+    #define FNENTRY(NS, FIELD, TYPE, READ_FN, WRITE_FN) \
+        {NS::READ_FN, NS::WRITE_FN},
 
-        static RegFnPair g_app_fns[kTotalRegCount] = {
-            STATUSLED_REGISTER_LIST(FN_ENTRY,  StatusLedAppRegs)
-            DOOR_REGISTER_LIST(FN_ENTRY,  DoorAppRegs)
-            LOCALIZER_REGISTER_LIST(FN_ENTRY,  LocalizerAppRegs)
-        };
-    #undef FN_ENTRY
+    static RegFnPair g_app_fns[AppRegisterMap::TotalRegisterCount] = {
+        APP_REGISTER_LIST(FNENTRY)};
+
+    #undef FNENTRY
 
     void app_update()
     {
@@ -112,9 +106,11 @@ extern "C" void app_main(void)
         nullptr, //app register values owned per-module
         g_app_specs,
         g_app_fns,
-        kTotalRegCount,
-        &app_update,
-        &app_reset);
+        AppRegisterMap::TotalRegisterCount,
+        app_update,
+        app_reset);
+
+    ESP_LOGI(kMainLogTag, "HarpCApp initialized");
 
     if (kEnableUartSync)
     {
