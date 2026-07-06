@@ -3,6 +3,7 @@
 
 #include "app_register_map.h"
 #include "app_localizer.h"
+#include "app_roi.h"
 
 #include "esp_log.h"
 #include "esp_err.h"
@@ -60,13 +61,31 @@ namespace LocalizerAppRegs
 
         void update_cop_task(void *arg)
         {
+            TickType_t last_tick = xTaskGetTickCount();
+
             while (true)
             {
                 if (kLocalizer.getCoP(kCoP, pdMS_TO_TICKS(20)))
                 {
+                    const TickType_t now_tick = xTaskGetTickCount();
+                    float dt_ms = static_cast<float>(pdTICKS_TO_MS(now_tick - last_tick));
+                    last_tick = now_tick;
+                    if (dt_ms <= 0.0f)
+                    {
+                        dt_ms = 20.0f;
+                    }
+
                     values.R_LOCALIZER_POSITION[0] = kCoP.position.x;
                     values.R_LOCALIZER_POSITION[1] = kCoP.position.y;
                     values.R_LOCALIZER_WEIGHT      = kCoP.total_weight;
+
+                    if ((values.R_LOCALIZER_CONFIG & LOCALIZER_CONFIG_ENABLE_ROI_MASK) && (!isCalibrating))
+                    {
+                        RoiAppRegs::on_new_position(
+                            values.R_LOCALIZER_POSITION[0],
+                            values.R_LOCALIZER_POSITION[1],
+                            dt_ms);
+                    }
 
                     if ((values.R_LOCALIZER_CONFIG & LOCALIZER_CONFIG_STREAM_POSITION_MASK) && (!isCalibrating))
                     {

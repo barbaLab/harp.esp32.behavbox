@@ -7,7 +7,7 @@
 #include "app_door.h"
 #include "app_statusLED.h"
 #include "app_localizer.h"
-// #include "app_roi.h"
+#include "app_roi.h"
 #include "core_registers.h"
 
 namespace AppRegisterMap {
@@ -16,11 +16,11 @@ namespace AppRegisterMap {
 constexpr std::size_t StatusLedBaseOffset   = 0;
 constexpr std::size_t DoorBaseOffset        = StatusLedBaseOffset + StatusLedAppRegs::REGISTERCOUNT;
 constexpr std::size_t LocalizerBaseOffset   = DoorBaseOffset + DoorAppRegs::REGISTERCOUNT;
-// constexpr std::size_t RoiBaseOffset         = LocalizerBaseOffset + LocalizerAppRegs::REGISTERCOUNT;
+constexpr std::size_t RoiBaseOffset         = LocalizerBaseOffset + LocalizerAppRegs::REGISTERCOUNT;
 
 // Total number of app registers, relative to APPREGSTARTADDRESS.
-constexpr std::size_t TotalRegisterCount    = LocalizerBaseOffset + 
-                                                LocalizerAppRegs::REGISTERCOUNT;
+constexpr std::size_t TotalRegisterCount    = RoiBaseOffset + 
+                                                RoiAppRegs::REGISTERCOUNT;
 
 // Absolute Harp addresses, if you want them here too.
 constexpr uint8_t StatusLedBaseAddress =
@@ -29,8 +29,8 @@ constexpr uint8_t DoorBaseAddress =
     APP_REG_START_ADDRESS + static_cast<uint8_t>(DoorBaseOffset);
 constexpr uint8_t LocalizerBaseAddress =
     APP_REG_START_ADDRESS + static_cast<uint8_t>(LocalizerBaseOffset);
-// constexpr uint8_t RoiBaseAddress =
-//     APP_REG_START_ADDRESS + static_cast<uint8_t>(RoiBaseOffset);
+constexpr uint8_t RoiBaseAddress =
+    APP_REG_START_ADDRESS + static_cast<uint8_t>(RoiBaseOffset);
 
 // ── Combined register map list ───────────────────────────────────────────────
 // Module order is defined here once; consumers can expand the full register
@@ -39,6 +39,6 @@ constexpr uint8_t LocalizerBaseAddress =
     LED_REGISTER_LIST(X, StatusLedAppRegs)       \
     DOOR_REGISTER_LIST(X, DoorAppRegs)           \
     LOCALIZER_REGISTER_LIST(X, LocalizerAppRegs) \
-    // ROI_REGISTER_LIST(X, RoiAppRegs)
+    ROI_REGISTER_LIST(X, RoiAppRegs)
 
 } // namespace AppRegisterMap
