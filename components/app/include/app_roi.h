@@ -56,12 +56,12 @@ namespace RoiAppRegs
     // ── X-macro ──────────────────────────────────────────────────────────────
 #define ROI_REGISTER_LIST(X, NS)                                                                                          \
     X(NS, values.R_ROI_ENABLE,   reg_type_t::U16,   read_roi_enable,  write_roi_enable)                                  \
-    X(NS, values.R_ROI_AX,       reg_type_t::Float, read_roi_vertex,  write_roi_vertex)                                  \
-    X(NS, values.R_ROI_AY,       reg_type_t::Float, read_roi_vertex,  write_roi_vertex)                                  \
-    X(NS, values.R_ROI_BX,       reg_type_t::Float, read_roi_vertex,  write_roi_vertex)                                  \
-    X(NS, values.R_ROI_BY,       reg_type_t::Float, read_roi_vertex,  write_roi_vertex)                                  \
-    X(NS, values.R_ROI_CX,       reg_type_t::Float, read_roi_vertex,  write_roi_vertex)                                  \
-    X(NS, values.R_ROI_CY,       reg_type_t::Float, read_roi_vertex,  write_roi_vertex)                                  \
+    X(NS, values.R_ROI_AX,       reg_type_t::U16,   read_roi_vertex,  write_roi_vertex)                                  \
+    X(NS, values.R_ROI_AY,       reg_type_t::U16,   read_roi_vertex,  write_roi_vertex)                                  \
+    X(NS, values.R_ROI_BX,       reg_type_t::U16,   read_roi_vertex,  write_roi_vertex)                                  \
+    X(NS, values.R_ROI_BY,       reg_type_t::U16,   read_roi_vertex,  write_roi_vertex)                                  \
+    X(NS, values.R_ROI_CX,       reg_type_t::U16,   read_roi_vertex,  write_roi_vertex)                                  \
+    X(NS, values.R_ROI_CY,       reg_type_t::U16,   read_roi_vertex,  write_roi_vertex)                                  \
     X(NS, values.R_ROI_DWELL_MS, reg_type_t::U16,   read_roi_dwell,   write_roi_dwell)                                   \
     X(NS, values.R_ROI_STATE,    reg_type_t::U16,   read_roi_state,   HarpCAppGlobal::write_to_read_only_reg_error)       \
     X(NS, values.R_ROI_EVENT,    reg_type_t::U8,    read_roi_event,   HarpCAppGlobal::write_to_read_only_reg_error)
@@ -74,12 +74,12 @@ constexpr std::size_t REGISTERCOUNT = 0 ROI_REGISTER_LIST(COUNT_ONE, ROIAppRegs)
     struct RegValues
     {
         volatile uint16_t R_ROI_ENABLE;
-        volatile float    R_ROI_AX[kMaxRois];  ///< Vertex A, X
-        volatile float    R_ROI_AY[kMaxRois];  ///< Vertex A, Y
-        volatile float    R_ROI_BX[kMaxRois];  ///< Vertex B, X
-        volatile float    R_ROI_BY[kMaxRois];  ///< Vertex B, Y
-        volatile float    R_ROI_CX[kMaxRois];  ///< Vertex C, X
-        volatile float    R_ROI_CY[kMaxRois];  ///< Vertex C, Y
+        volatile uint16_t    R_ROI_AX[kMaxRois];  ///< Vertex A, X
+        volatile uint16_t    R_ROI_AY[kMaxRois];  ///< Vertex A, Y
+        volatile uint16_t    R_ROI_BX[kMaxRois];  ///< Vertex B, X
+        volatile uint16_t    R_ROI_BY[kMaxRois];  ///< Vertex B, Y
+        volatile uint16_t    R_ROI_CX[kMaxRois];  ///< Vertex C, X
+        volatile uint16_t    R_ROI_CY[kMaxRois];  ///< Vertex C, Y
         volatile uint16_t R_ROI_DWELL_MS[kMaxRois];
         volatile uint16_t R_ROI_STATE;
         volatile uint8_t  R_ROI_EVENT[2];       ///< [0]=triangle_index, [1]=RoiEventType

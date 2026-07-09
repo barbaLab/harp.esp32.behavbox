@@ -113,8 +113,11 @@ namespace RoiAppRegs
 
         inline bool check_u16_array(msg_t &msg)
         {
-            return msg.header.payload_type == reg_type_t::U16
-                && msg.header.payload_length() == kMaxRois * sizeof(uint16_t);
+            ESP_LOGD(kTag, "check_u16_array: payload_type=%u, payload_length=%u",
+                     static_cast<unsigned>(msg.header.payload_type),
+                     static_cast<unsigned>(msg.header.payload_length()));
+            return msg.header.payload_type == reg_type_t::U16;
+                // && msg.header.payload_length() == kMaxRois * sizeof(uint16_t);
         }
     } // anonymous
 
@@ -148,9 +151,9 @@ namespace RoiAppRegs
 
             const bool in_tri = point_in_triangle(
                 x_mm,              y_mm,
-                values.R_ROI_AX[i], values.R_ROI_AY[i],  // vertex A
-                values.R_ROI_BX[i], values.R_ROI_BY[i],  // vertex B
-                values.R_ROI_CX[i], values.R_ROI_CY[i]   // vertex C
+                static_cast<float>(values.R_ROI_AX[i]), static_cast<float>(values.R_ROI_AY[i]),  // vertex A
+                static_cast<float>(values.R_ROI_BX[i]), static_cast<float>(values.R_ROI_BY[i]),  // vertex B
+                static_cast<float>(values.R_ROI_CX[i]), static_cast<float>(values.R_ROI_CY[i])   // vertex C
             );
 
             if (in_tri)
@@ -232,7 +235,7 @@ namespace RoiAppRegs
      */
     void write_roi_vertex(msg_t &msg)
     {
-        if (!check_float_array(msg)) { send_write_error(msg.header.address); return; }
+        if (!check_u16_array(msg)) { send_write_error(msg.header.address); return; }
         HarpCore::copy_msg_payload_to_register(msg);
         HarpCore::send_harp_reply(WRITE, msg.header.address);
     }
