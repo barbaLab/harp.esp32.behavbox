@@ -55,7 +55,7 @@ namespace
 
     void app_update()
     {
-        StatusLedAppRegs::update();
+        // StatusLedAppRegs::update();
         // DoorAppRegs::update();
         // LocalizerAppRegs::update();
     }

@@ -5,5 +5,5 @@ idf_component_register(
         harp_core_esp32
         localizer
         servo
-        statusLED
+        status_led
 )

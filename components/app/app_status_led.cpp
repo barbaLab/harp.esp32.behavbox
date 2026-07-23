@@ -1,5 +1,6 @@
 #include "app_status_led.h"
-#include "statusLED.h"
+#include "status_led.h"
+
 #include "app_register_map.h"
 #include <cstdint>
 
@@ -32,9 +33,9 @@ namespace StatusLedAppRegs
 
         void apply_rgb_from_registers()
         {
-            StatusLed::set_rgb(values.R_LED_COLOR_RED,
-                               values.R_LED_COLOR_GREEN,
-                               values.R_LED_COLOR_BLUE);
+            StatusLed::set_color(values.R_LED_COLOR_RED,
+                                  values.R_LED_COLOR_GREEN,
+                                  values.R_LED_COLOR_BLUE);
         }
     }
 
@@ -53,15 +54,14 @@ namespace StatusLedAppRegs
         values.R_LED_COLOR_BLUE = kDefaultBlue;
 
         StatusLed::init();
-        StatusLed::set_rgb(values.R_LED_COLOR_RED,
-                           values.R_LED_COLOR_GREEN,
-                           values.R_LED_COLOR_BLUE);
+        StatusLed::set_color(values.R_LED_COLOR_RED,
+                             values.R_LED_COLOR_GREEN,
+                             values.R_LED_COLOR_BLUE);
         StatusLed::set_mode(StatusLed::Mode::Off);
     }
 
     void update()
     {
-        StatusLed::update();
     }
 
     void write_led_mode(msg_t& msg)
