@@ -42,7 +42,7 @@ namespace LocalizerAppRegs
         };
         constexpr float kLocalizerMinDetectableWeight = 10.0f; // grams
         constexpr float kLocalizerDefaultFilterAlpha = 1.0f;
-        localizer::HX711Group kAdcGroup(GPIO_NUM_5,
+        localizer::HX711Group kAdcGroup(GPIO_NUM_3,
                                         (const gpio_num_t[]){ GPIO_NUM_15,
                                                               GPIO_NUM_16,
                                                               GPIO_NUM_17,

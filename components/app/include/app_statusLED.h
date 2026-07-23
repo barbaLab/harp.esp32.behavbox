@@ -29,13 +29,13 @@ namespace StatusLedAppRegs
     constexpr uint8_t LED_COLOR_GREEN_REL   = 2;
     constexpr uint8_t LED_COLOR_BLUE_REL    = 3;
 
-#define LED_REGISTER_LIST(X, NS)                                                                            \
-    X(NS, values.R_LED_MODE,        reg_type_t::U8,   HarpCAppGlobal::read_reg_generic,  write_led_mode)                       \
-    X(NS, values.R_LED_COLOR_RED,   reg_type_t::U8,   HarpCAppGlobal::read_reg_generic,  write_led_color_component) \
-    X(NS, values.R_LED_COLOR_GREEN, reg_type_t::U8,   HarpCAppGlobal::read_reg_generic,  write_led_color_component) \
-    X(NS, values.R_LED_COLOR_BLUE,  reg_type_t::U8,   HarpCAppGlobal::read_reg_generic,  write_led_color_component)                                  
+#define LED_REGISTER_LIST(X, NS)                                                                                                \
+    X(NS, values.R_LED_MODE,        reg_type_t::U8,   HarpCAppGlobal::read_reg_generic,  write_led_mode,              false)    \
+    X(NS, values.R_LED_COLOR_RED,   reg_type_t::U8,   HarpCAppGlobal::read_reg_generic,  write_led_color_component,   true )    \
+    X(NS, values.R_LED_COLOR_GREEN, reg_type_t::U8,   HarpCAppGlobal::read_reg_generic,  write_led_color_component,   true )    \
+    X(NS, values.R_LED_COLOR_BLUE,  reg_type_t::U8,   HarpCAppGlobal::read_reg_generic,  write_led_color_component,   true )                                  
 
-#define COUNT_ONE(ns, name, type, rd, wr) +1
+#define COUNT_ONE(ns, name, type, rd, wr, is_volatile) +1
 constexpr std::size_t REGISTERCOUNT = 0 LED_REGISTER_LIST(COUNT_ONE, StatusLedAppRegs);
 #undef COUNT_ONE
 

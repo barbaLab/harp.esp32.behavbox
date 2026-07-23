@@ -23,14 +23,14 @@ namespace LocalizerAppRegs
     constexpr uint8_t LOCALIZER_MIN_WEIGHT_REL      = 3;
     constexpr uint8_t LOCALIZER_FILTER_ALPHA_REL    = 4;
 
-    #define LOCALIZER_REGISTER_LIST(X, NS)                                                                                                                  \
-    X(NS, values.R_LOCALIZER_CONFIG,        reg_type_t::U8,         HarpCAppGlobal::read_reg_generic,       write_localizer_config)                         \
-    X(NS, values.R_LOCALIZER_POSITION,      reg_type_t::Float,      HarpCAppGlobal::read_reg_generic,       HarpCAppGlobal::write_to_read_only_reg_error)   \
-    X(NS, values.R_LOCALIZER_WEIGHT,        reg_type_t::Float,      HarpCAppGlobal::read_reg_generic,       HarpCAppGlobal::write_to_read_only_reg_error)   \
-    X(NS, values.R_LOCALIZER_MIN_WEIGHT,    reg_type_t::Float,      HarpCAppGlobal::read_reg_generic,       write_min_weight)                               \
-    X(NS, values.R_LOCALIZER_FILTER_ALPHA,  reg_type_t::Float,      HarpCAppGlobal::read_reg_generic,       write_filter_alpha)
+    #define LOCALIZER_REGISTER_LIST(X, NS)                                                                                                                          \
+    X(NS, values.R_LOCALIZER_CONFIG,        reg_type_t::U8,         HarpCAppGlobal::read_reg_generic,       write_localizer_config,                         false)  \
+    X(NS, values.R_LOCALIZER_POSITION,      reg_type_t::Float,      HarpCAppGlobal::read_reg_generic,       HarpCAppGlobal::write_to_read_only_reg_error,   true )  \
+    X(NS, values.R_LOCALIZER_WEIGHT,        reg_type_t::Float,      HarpCAppGlobal::read_reg_generic,       HarpCAppGlobal::write_to_read_only_reg_error,   true )  \
+    X(NS, values.R_LOCALIZER_MIN_WEIGHT,    reg_type_t::Float,      HarpCAppGlobal::read_reg_generic,       write_min_weight,                               false)  \
+    X(NS, values.R_LOCALIZER_FILTER_ALPHA,  reg_type_t::Float,      HarpCAppGlobal::read_reg_generic,       write_filter_alpha,                             false)
 
-    #define COUNT_ONE(ns, name, type, rd, wr) +1
+    #define COUNT_ONE(ns, name, type, rd, wr, is_volatile) +1
     constexpr std::size_t REGISTERCOUNT = 0 LOCALIZER_REGISTER_LIST(COUNT_ONE, LocalizerAppRegs);
     #undef COUNT_ONE
 

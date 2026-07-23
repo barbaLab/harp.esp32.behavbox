@@ -11,11 +11,11 @@ namespace DoorAppRegs
     constexpr uint8_t DOOR_POSITION_REL     = 0;
     constexpr uint8_t DOOR_SPEED_REL        = 1;
 
-    #define DOOR_REGISTER_LIST(X, NS)                                                                                    \
-    X(NS, values.R_DOOR_POSITION,   reg_type_t::Float,    HarpCAppGlobal::read_reg_generic,   write_door_position)       \
-    X(NS, values.R_DOOR_SPEED,      reg_type_t::Float,    HarpCAppGlobal::read_reg_generic,   write_door_speed)
+    #define DOOR_REGISTER_LIST(X, NS)                                                                                       \
+    X(NS, values.R_DOOR_POSITION,   reg_type_t::Float,    HarpCAppGlobal::read_reg_generic,   write_door_position,  true)   \
+    X(NS, values.R_DOOR_SPEED,      reg_type_t::Float,    HarpCAppGlobal::read_reg_generic,   write_door_speed,     true)
 
-    #define COUNT_ONE(ns, name, type, rd, wr) +1
+    #define COUNT_ONE(ns, name, type, rd, wr, is_volatile) +1
     constexpr std::size_t REGISTERCOUNT = 0 DOOR_REGISTER_LIST(COUNT_ONE, DoorAppRegs);
     #undef COUNT_ONE
 

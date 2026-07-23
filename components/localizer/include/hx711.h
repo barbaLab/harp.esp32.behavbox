@@ -102,7 +102,7 @@ namespace localizer
             static constexpr TickType_t  kStopJoinTimeout    = pdMS_TO_TICKS(500);
 
             static constexpr uint32_t    kTaskStackWords     = 4096;
-            static constexpr UBaseType_t kTaskPriority       = 5;
+            static constexpr UBaseType_t kTaskPriority       = configMAX_PRIORITIES - 3;
             static constexpr BaseType_t  kTaskCore           = tskNO_AFFINITY;
             static constexpr uint32_t    kBitDelayUs         = 1;
 
