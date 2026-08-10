@@ -1,90 +1,101 @@
-# harp.core.esp32
+# Harp ESP32 Behaviour Box
 
-An ESP32-S3 Harp Core implementation that uses ESP-IDF and TinyUSB to serve as the basis of a custom Harp device.
-## Features
+Firmware for an ESP32-S3 Harp device that combines an onboard status RGB LED, a servo-driven sliding door, and a four-channel load-cell localizer. Harp communication uses TCP or native USB CDC, and the board can generate/repeat the Harp synchronization clock.
 
-* Parsing incoming Harp messages.
-* Dispatching messages to the appropriate register handlers.
-* Sending Harp-compliant timestamped replies.
-* Updating Harp time from an external UART synchronization signal.
-* Running with ESP-IDF logging and PlatformIO on ESP32-S3.
-## Current Topology
+This repository is an application of [`harp.core.esp32`](https://github.com/barbaLab/harp.core.esp32).
 
-This firmware uses two separate interfaces in the current board setup:
+## Device summary
 
-* Harp protocol traffic goes over the TinyUSB CDC device interface.
-* Firmware logs go over the ESP-IDF console path.
+| Item | Value |
+| --- | --- |
+| Target | ESP32-S3 |
+| Device name / tag | `Behaviour Box` / `BBox` |
+| `WhoAmI` | 1 |
+| Hardware version | 1.0 |
+| Firmware version | 0.1 |
+| Host transport | TCP or native USB CDC |
+| Synchronization | UART1, RX GPIO4, TX GPIO5; generator capable and selected by default |
+| App register range | 36–46 |
 
-On the current hardware this typically shows up as two COM ports in Windows. The COM numbers are assigned by Windows; the firmware only defines the functions.
-## Current Implementation
+## Functionality
 
-* `src/main.cpp` initializes `HarpCore`, optionally attaches `HarpSynchronizer`, and runs the Harp loop.
-* `src/harp_core.cpp` implements message parsing, register access, heartbeat handling, and reply generation.
-* `src/harp_synchronizer.cpp` listens on a UART RX pin and updates Harp time from external sync packets.
-* `src/usb_descriptors.c` defines the TinyUSB CDC descriptors used for the Harp device channel.
-## Using This Project
+- **Status LED:** addressable RGB LED with off, on, automatic, blink, and fault modes.
+- **Door:** percentage-position command with speed-limited motion and a completion event.
+- **Localizer:** four HX711 load-cell channels, tare/calibration, total weight, and two-dimensional center of pressure.
+- **Networking:** the core's optional Wi-Fi/TCP client is available through registers 32–35.
+- **Synchronization:** the default configuration generates Harp clock frames and exposes hardware timestamps.
 
-The simplest way to work with this project is to build and flash it with PlatformIO, then talk to it with the Python Harp client over the Harp CDC COM port.
+## Register overview
 
-The test scripts under `test/` are the primary examples of how to interact with the device.
-### Python API
+| Address | Register | Access | Purpose |
+| ---: | --- | --- | --- |
+| 36 | `STATUS_LED_MODE` | R/W | off/on/auto/blink/fault mode |
+| 37–39 | `STATUS_LED_R/G/B` | R/W | RGB color components |
+| 40 | `DOOR_POSITION` | R/W | requested/reported travel, percent |
+| 41 | `DOOR_SPEED` | R/W | linear speed, mm/s |
+| 42 | `LOCALIZER_CONFIG` | R/W | enable, streams, and no-weight policy |
+| 43 | `LOCALIZER_POSITION` | R | center of pressure `[x, y]`, mm |
+| 44 | `LOCALIZER_WEIGHT` | R | total weight, g |
+| 45 | `LOCALIZER_MIN_WEIGHT` | R/W | minimum valid total weight, g |
+| 46 | `LOCALIZER_FILTER_ALPHA` | R/W | requested filter coefficient |
 
-The installed Python package in this workspace uses the `harp` namespace.
+See the [complete register map](docs/register-map.md). Addresses 32–35 belong to the core network extension and must not be used as application registers.
 
-For heartbeat tests, the current API is:
+## Hardware
 
-* `Device.alive_en(True)` to enable heartbeat events.
-* `Device.get_events()` to read queued events.
-* `Device.set_mode(OperationMode.ACTIVE)` to enter active mode when needed.
-## Building the Firmware
+The checked-in defaults use:
 
-Use PlatformIO for the ESP32-S3 board profile.
+| Device | GPIOs / configuration |
+| --- | --- |
+| NeoPixel | GPIO48 |
+| Door servo | GPIO14, 50 Hz |
+| HX711 shared clock | GPIO3 |
+| HX711 data | GPIO15, 16, 17, 18 |
+| Sync | UART1 RX4/TX5 |
 
-```bash
-pio run
+The load-cell platform is modeled as 300 × 300 mm. Review the channel-to-corner mapping and perform a real calibration before relying on position or weight. See [Hardware](docs/hardware.md) and [Localizer and calibration](docs/localizer.md).
+
+## Build
+
+ESP-IDF 6 or later is required. Check requirements are configured in `main/idf_component.yml` with a local core copy:
+
+```yaml
+dependencies:
+  harp_core_esp32:
+    path: ../../harp.core.esp32
 ```
-## Flashing the Firmware
 
-```bash
-pio run --target upload
+or the Git repository:
+
+```yaml
+dependencies:
+  harp_core_esp32:
+    git: https://github.com/barbaLab/harp.core.esp32.git
 ```
 
-If your board exposes separate COM ports, use the Harp CDC port for Python communication and the console port for logs.
-## Monitoring
+Then build with:
 
-```bash
-pio device monitor
+```sh
+idf.py set-target esp32s3
+idf.py build
+idf.py flash
 ```
 
-The monitor should show the startup logs emitted from `src/main.cpp`.
-## Developer Notes
+The current devcontainer bind-mount is machine-specific and must be replaced or removed on another workstation.
 
-### Bumping the Version
+## Runtime model
 
-Two version groups are tracked in the code:
+The Harp task runs on CPU 0 at high priority. Application modules run on CPU 1. At startup, the localizer initializes, waits, tares, and performs a hard-coded single-point calibration before Harp communication is initialized; this adds about six seconds and must be reviewed for production hardware.
 
-* `HARP_VERSION_MAJOR`, `HARP_VERSION_MINOR`, `HARP_VERSION_PATCH`
-	* Tracks the Harp protocol version that this implementation most closely follows.
-	* Bump this when the protocol behavior changes.
-* `PICO_CORE_VERSION_MAJOR`, `PICO_CORE_VERSION_MINOR`, `PICO_CORE_VERSION_PATCH`
-	* Tracks this project's own implementation version.
-	* Bump this when the firmware behavior or API changes.
-### Debugging
+The door accepts a target and performs movement asynchronously. A completion `EVENT` is emitted on address 40. The localizer can emit position and weight events according to its configuration bits.
 
-The firmware uses ESP-IDF logging. `src/main.cpp` emits startup logs, and `src/harp_core.cpp` contains additional debug traces around message receive and transmit paths.
+## Current limitations
 
-### Optional Synchronization
+- The checked-in host test scripts use obsolete register addresses and payloads. Do not run them unchanged; some writes target the network registers.
+- `LOCALIZER_MIN_WEIGHT` and `LOCALIZER_FILTER_ALPHA` writes are currently rejected by incorrect byte-length checks.
+- The filter calculation is currently overwritten by the unfiltered center-of-pressure result, so alpha has no observable effect.
+- The ROI configuration bit is reserved/TODO and has no implementation.
+- Registers marked non-volatile in this application are not persisted by the current ESP32 core.
+- Repeated Harp resets should be tested: several modules create tasks/timers during reset without explicit teardown.
 
-`HarpSynchronizer` can be enabled from `src/main.cpp` by turning on the UART sync path and setting the correct RX pin and UART port for your hardware.
-## Tests
-
-The scripts in `test/` exercise the device over the Harp Python package.
-
-The heartbeat test currently uses:
-
-* `alive_en(True)` to enable the heartbeat bit.
-* `get_events()` to collect heartbeat events.
-## References
-
-* [Harp Protocol Repo](https://github.com/harp-tech/protocol)
-* [harp Python package](https://github.com/harp-tech/pyharp)
+See [Development and testing](docs/development-and-testing.md) before changing hardware or running host scripts.
