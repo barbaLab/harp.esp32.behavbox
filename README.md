@@ -92,10 +92,10 @@ The door accepts a target and performs movement asynchronously. A completion `EV
 ## Current limitations
 
 - The checked-in host test scripts use obsolete register addresses and payloads. Do not run them unchanged; some writes target the network registers.
-- `LOCALIZER_MIN_WEIGHT` and `LOCALIZER_FILTER_ALPHA` writes are currently rejected by incorrect byte-length checks.
+Most tests will eventually be moved to a dedicated repository.
 - The filter calculation is currently overwritten by the unfiltered center-of-pressure result, so alpha has no observable effect.
 - The ROI configuration bit is reserved/TODO and has no implementation.
 - Registers marked non-volatile in this application are not persisted by the current ESP32 core.
 - Repeated Harp resets should be tested: several modules create tasks/timers during reset without explicit teardown.
 
-See [Development and testing](docs/development-and-testing.md) before changing hardware or running host scripts.
+<!-- See [Development and testing](docs/development-and-testing.md) before changing hardware or running host scripts. -->
