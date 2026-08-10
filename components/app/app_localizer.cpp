@@ -138,12 +138,6 @@ namespace LocalizerAppRegs
 
     void write_localizer_config(msg_t &msg)
     {
-        if (msg.header.payload_type != reg_type_t::U8 || msg.header.payload_length() != 1)
-        {
-            HarpCore::send_harp_reply(WRITE_ERROR, msg.header.address);
-            return;
-        }
-
         uint8_t config = *((uint8_t *)msg.payload);
         values.R_LOCALIZER_CONFIG = config;
 
@@ -177,12 +171,6 @@ namespace LocalizerAppRegs
 
     void write_min_weight(msg_t &msg)
     {
-        if (msg.header.payload_type != reg_type_t::Float || msg.header.payload_length() != 1)
-        {
-            HarpCore::send_harp_reply(WRITE_ERROR, msg.header.address);
-            return;
-        }
-
         values.R_LOCALIZER_MIN_WEIGHT = *((float *)msg.payload);
         kLocalizer.setMinTotalWeight(values.R_LOCALIZER_MIN_WEIGHT);
 
@@ -191,12 +179,6 @@ namespace LocalizerAppRegs
 
     void write_filter_alpha(msg_t &msg)
     {
-        if (msg.header.payload_type != reg_type_t::Float || msg.header.payload_length() != 1)
-        {
-            HarpCore::send_harp_reply(WRITE_ERROR, msg.header.address);
-            return;
-        }
- 
         values.R_LOCALIZER_FILTER_ALPHA = *((float *)msg.payload);;
 
         if (kLocalizer.setFilterAlpha(values.R_LOCALIZER_FILTER_ALPHA) != ESP_OK)

@@ -28,11 +28,6 @@
       "source": "${localWorkspaceFolderBasename}-idf-managed-components",
       "target": "${containerWorkspaceFolder}/managed_components",
       "type": "volume"
-    },
-    {
-      "source": "C:/Users/Francesco/Repositories/harp_core_esp32",
-      "target": "/workspaces/harp_core_esp32",
-      "type": "bind"
     }
   ],
   "postAttachCommand": "git config --global core.editor \"code --wait\"",
